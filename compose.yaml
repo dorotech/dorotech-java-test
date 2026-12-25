@@ -1,4 +1,3 @@
-
 name: electronics-api
 
 services:
@@ -31,6 +30,8 @@ services:
     build:
       context: .
       dockerfile: src/main/docker/Dockerfile.jvm
+    environment:
+      DYNAMODB_ENDPOINT: "http://dynamodb:8000"
     ports:
       - "127.0.0.1:8080:8080"
     depends_on:
