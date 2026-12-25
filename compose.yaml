@@ -1,0 +1,47 @@
+
+name: electronics-api
+
+services:
+  dynamodb-init:
+    image: amazon/dynamodb-local@sha256:6ada631ec7aa5fc83446855eb17233e3dad184fec47477e8140c6c569cfe0c86
+    user: "0:0"
+    entrypoint: ["chown", "1000:1000", "/home/dynamodblocal/data"]
+    command: []
+    network_mode: none
+    volumes:
+      - dynamodb-data:/home/dynamodblocal/data
+    restart: "no"
+
+  dynamodb:
+    image: amazon/dynamodb-local@sha256:6ada631ec7aa5fc83446855eb17233e3dad184fec47477e8140c6c569cfe0c86
+    command: ["-jar", "DynamoDBLocal.jar", "-sharedDb", "-dbPath", "./data"]
+    working_dir: /home/dynamodblocal
+    depends_on:
+      dynamodb-init:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - dynamodb-data:/home/dynamodblocal/data
+    networks:
+      - electronics-network
+
+  api:
+    image: electronics-api:1.0.0-SNAPSHOT
+    build:
+      context: .
+      dockerfile: src/main/docker/Dockerfile.jvm
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      dynamodb:
+        condition: service_started
+    networks:
+      - electronics-network
+
+volumes:
+  dynamodb-data:
+
+networks:
+  electronics-network:
+    driver: bridge
