@@ -1,0 +1,68 @@
+package br.com.eduardotaveira.resource;
+
+import java.net.URI;
+
+import jakarta.inject.Inject;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.core.Context;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.core.UriInfo;
+
+import org.eclipse.microprofile.openapi.annotations.Operation;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
+
+import br.com.eduardotaveira.dto.ProdutoRequest;
+import br.com.eduardotaveira.dto.ProdutoResponse;
+import br.com.eduardotaveira.service.ProdutoService;
+
+@Path("/products")
+@Consumes(MediaType.APPLICATION_JSON)
+@Produces(MediaType.APPLICATION_JSON)
+public class ProdutoResource {
+
+    @Inject
+    ProdutoService service;
+
+    @POST
+    @Operation(
+        summary = "Cadastrar produto",
+        description = "Cadastra um novo produto no DynamoDB."
+    )
+    @APIResponse(
+        responseCode = "201",
+        description = "Produto cadastrado com sucesso",
+        content = @Content(
+            mediaType = MediaType.APPLICATION_JSON,
+            schema = @Schema(
+                implementation = ProdutoResponse.class
+            )
+        )
+    )
+    @APIResponse(
+        responseCode = "400",
+        description = "Dados do produto invalidos"
+    )
+    public Response cadastrar(
+            @NotNull @Valid ProdutoRequest request,
+            @Context UriInfo uriInfo) {
+
+        ProdutoResponse produto = service.cadastrar(request);
+
+        URI location = uriInfo
+                .getAbsolutePathBuilder()
+                .path(produto.getId())
+                .build();
+
+        return Response.created(location)
+                .entity(produto)
+                .build();
+    }
+}
