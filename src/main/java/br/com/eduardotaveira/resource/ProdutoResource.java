@@ -8,6 +8,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
+import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Consumes;
@@ -121,5 +122,40 @@ public class ProdutoResource {
             @PathParam("id") String id) {
 
         return service.buscarPorId(id);
+    }
+
+    // PUT - Atualizar produto
+    @PUT
+    @Path("/{id}")
+    @Operation(
+        summary = "Atualizar produto",
+        description = "Atualiza os dados de um produto existente."
+    )
+    @APIResponse(
+        responseCode = "200",
+        description = "Produto atualizado com sucesso",
+        content = @Content(
+            mediaType = MediaType.APPLICATION_JSON,
+            schema = @Schema(
+                implementation = ProdutoResponse.class
+            )
+        )
+    )
+    @APIResponse(
+        responseCode = "400",
+        description = "Dados do produto invalidos"
+    )
+    @APIResponse(
+        responseCode = "404",
+        description = "Produto nao encontrado",
+        content = @Content(
+            mediaType = MediaType.APPLICATION_JSON
+        )
+    )
+    public ProdutoResponse atualizar(
+            @PathParam("id") String id,
+            @NotNull @Valid ProdutoRequest request) {
+
+        return service.atualizar(id, request);
     }
 }

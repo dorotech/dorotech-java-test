@@ -52,6 +52,24 @@ public class ProdutoService {
         return converterParaResponse(produto);
     }
 
+    // Atualizar produto
+    public ProdutoResponse atualizar(
+            String id, ProdutoRequest request) {
+
+        Produto produto = new Produto(
+                id,
+                request.getName(),
+                request.getDescription(),
+                request.getPrice(),
+                request.getAmount()
+        );
+
+        Produto produtoAtualizado = repository.atualizar(produto)
+                .orElseThrow(() -> new ProdutoNaoEncontrado(id));
+
+        return converterParaResponse(produtoAtualizado);
+    }
+
     // Converter entidade para DTO de resposta
     private ProdutoResponse converterParaResponse(Produto produto) {
 
