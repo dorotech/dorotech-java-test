@@ -9,6 +9,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.Context;
@@ -90,5 +91,35 @@ public class ProdutoResource {
     public List<ProdutoResponse> listarTodos() {
 
         return service.listarTodos();
+    }
+
+    // GET - Buscar produto por ID
+    @GET
+    @Path("/{id}")
+    @Operation(
+        summary = "Buscar produto por ID",
+        description = "Retorna um produto especifico pelo seu identificador."
+    )
+    @APIResponse(
+        responseCode = "200",
+        description = "Produto encontrado com sucesso",
+        content = @Content(
+            mediaType = MediaType.APPLICATION_JSON,
+            schema = @Schema(
+                implementation = ProdutoResponse.class
+            )
+        )
+    )
+    @APIResponse(
+        responseCode = "404",
+        description = "Produto nao encontrado",
+        content = @Content(
+            mediaType = MediaType.APPLICATION_JSON
+        )
+    )
+    public ProdutoResponse buscarPorId(
+            @PathParam("id") String id) {
+
+        return service.buscarPorId(id);
     }
 }

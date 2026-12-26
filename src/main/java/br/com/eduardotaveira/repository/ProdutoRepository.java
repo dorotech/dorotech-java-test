@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -67,6 +68,29 @@ public class ProdutoRepository {
         }
 
         return produtos;
+    }
+
+    // Buscar produto por ID
+    public Optional<Produto> buscarPorId(String id) {
+
+        var resultado = client.getItem(request -> request
+                .tableName(tableName)
+                .key(Map.of(
+                        "id", AttributeValue.builder()
+                                .s(id)
+                                .build()
+                ))
+                .consistentRead(true)
+        );
+
+        if (resultado.item().isEmpty()) {
+
+            return Optional.empty();
+        }
+
+        return Optional.of(
+                converterParaProduto(resultado.item())
+        );
     }
 
     // Converter registro do DynamoDB para objeto Java
