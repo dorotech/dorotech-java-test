@@ -15,6 +15,8 @@ import br.com.eduardotaveira.model.Produto;
 
 import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
+import software.amazon.awssdk.services.dynamodb.model.ConditionalCheckFailedException;
+import software.amazon.awssdk.services.dynamodb.model.ReturnValue;
 
 @ApplicationScoped
 public class ProdutoRepository {
@@ -91,6 +93,63 @@ public class ProdutoRepository {
         return Optional.of(
                 converterParaProduto(resultado.item())
         );
+    }
+
+    // Atualizar produto
+    public Optional<Produto> atualizar(Produto produto) {
+
+        try {
+
+            var resultado = client.updateItem(request -> request
+                    .tableName(tableName)
+
+                    .key(Map.of(
+                            "id", AttributeValue.builder()
+                                    .s(produto.getId()).build()
+                    ))
+
+                    .updateExpression(
+                            "SET #name = :name, "
+                            + "#description = :description, "
+                            + "#price = :price, "
+                            + "#amount = :amount"
+                    )
+
+                    .conditionExpression("attribute_exists(#id)")
+
+                    .expressionAttributeNames(Map.of(
+                            "#id", "id",
+                            "#name", "name",
+                            "#description", "description",
+                            "#price", "price",
+                            "#amount", "amount"
+                    ))
+
+                    .expressionAttributeValues(Map.of(
+                            ":name", AttributeValue.builder()
+                                    .s(produto.getNome()).build(),
+
+                            ":description", AttributeValue.builder()
+                                    .s(produto.getDescricao()).build(),
+
+                            ":price", AttributeValue.builder()
+                                    .n(produto.getPreco().toPlainString()).build(),
+
+                            ":amount", AttributeValue.builder()
+                                    .n(String.valueOf(produto.getQuantidade())).build()
+                    ))
+
+                    .returnValues(ReturnValue.ALL_NEW)
+            );
+
+            return Optional.of(
+                    converterParaProduto(resultado.attributes())
+            );
+
+        } catch (ConditionalCheckFailedException exception) {
+
+            return Optional.empty();
+        }
     }
 
     // Converter registro do DynamoDB para objeto Java
