@@ -8,6 +8,7 @@ import jakarta.inject.Inject;
 
 import br.com.eduardotaveira.dto.ProdutoRequest;
 import br.com.eduardotaveira.dto.ProdutoResponse;
+import br.com.eduardotaveira.exception.ProdutoNaoEncontrado;
 import br.com.eduardotaveira.model.Produto;
 import br.com.eduardotaveira.repository.ProdutoRepository;
 
@@ -40,6 +41,15 @@ public class ProdutoService {
                 .stream()
                 .map(this::converterParaResponse)
                 .toList();
+    }
+
+    // Buscar produto por ID
+    public ProdutoResponse buscarPorId(String id) {
+
+        Produto produto = repository.buscarPorId(id)
+                .orElseThrow(() -> new ProdutoNaoEncontrado(id));
+
+        return converterParaResponse(produto);
     }
 
     // Converter entidade para DTO de resposta
