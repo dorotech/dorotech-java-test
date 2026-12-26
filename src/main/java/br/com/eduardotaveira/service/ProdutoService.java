@@ -1,5 +1,6 @@
 package br.com.eduardotaveira.service;
 
+import java.util.List;
 import java.util.UUID;
 
 import jakarta.enterprise.context.ApplicationScoped;
@@ -16,12 +17,11 @@ public class ProdutoService {
     @Inject
     ProdutoRepository repository;
 
+    // Cadastrar produto
     public ProdutoResponse cadastrar(ProdutoRequest request) {
 
-        String id = UUID.randomUUID().toString();
-
         Produto produto = new Produto(
-                id,
+                UUID.randomUUID().toString(),
                 request.getName(),
                 request.getDescription(),
                 request.getPrice(),
@@ -29,6 +29,21 @@ public class ProdutoService {
         );
 
         repository.salvar(produto);
+
+        return converterParaResponse(produto);
+    }
+
+    // Listar todos os produtos
+    public List<ProdutoResponse> listarTodos() {
+
+        return repository.listarTodos()
+                .stream()
+                .map(this::converterParaResponse)
+                .toList();
+    }
+
+    // Converter entidade para DTO de resposta
+    private ProdutoResponse converterParaResponse(Produto produto) {
 
         return new ProdutoResponse(
                 produto.getId(),
