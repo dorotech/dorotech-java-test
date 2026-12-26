@@ -70,6 +70,17 @@ public class ProdutoService {
         return converterParaResponse(produtoAtualizado);
     }
 
+    // Excluir produto por ID
+    public void excluir(String id) {
+
+        boolean excluido = repository.excluir(id);
+
+        if (!excluido) {
+
+            throw new ProdutoNaoEncontrado(id);
+        }
+    }
+
     // Converter entidade para DTO de resposta
     private ProdutoResponse converterParaResponse(Produto produto) {
 

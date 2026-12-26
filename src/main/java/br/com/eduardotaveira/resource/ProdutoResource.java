@@ -9,6 +9,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.PUT;
+import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Consumes;
@@ -157,5 +158,30 @@ public class ProdutoResource {
             @NotNull @Valid ProdutoRequest request) {
 
         return service.atualizar(id, request);
+    }
+
+    // DELETE - Excluir produto
+    @DELETE
+    @Path("/{id}")
+    @Operation(
+        summary = "Excluir produto",
+        description = "Exclui um produto do DynamoDB pelo seu identificador."
+    )
+    @APIResponse(
+        responseCode = "204",
+        description = "Produto excluido com sucesso"
+    )
+    @APIResponse(
+        responseCode = "404",
+        description = "Produto nao encontrado",
+        content = @Content(
+            mediaType = MediaType.APPLICATION_JSON
+        )
+    )
+    public Response excluir(@PathParam("id") String id) {
+
+        service.excluir(id);
+
+        return Response.noContent().build();
     }
 }
