@@ -152,6 +152,35 @@ public class ProdutoRepository {
         }
     }
 
+    // Excluir produto por ID
+    public boolean excluir(String id) {
+
+        try {
+
+            client.deleteItem(request -> request
+                    .tableName(tableName)
+
+                    .key(Map.of(
+                            "id", AttributeValue.builder()
+                                    .s(id)
+                                    .build()
+                    ))
+
+                    .conditionExpression("attribute_exists(#id)")
+
+                    .expressionAttributeNames(Map.of(
+                            "#id", "id"
+                    ))
+            );
+
+            return true;
+
+        } catch (ConditionalCheckFailedException exception) {
+
+            return false;
+        }
+    }
+
     // Converter registro do DynamoDB para objeto Java
     private Produto converterParaProduto(
             Map<String, AttributeValue> item) {
